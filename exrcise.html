@@ -1,0 +1,71 @@
+<?php
+$conn = mysqli_connect("localhost", "root", "", "mycontactdb");
+
+if (isset($_POST['add'])) {
+    $n = $_POST['name'];
+    $p = $_POST['phone'];
+    $e = $_POST['email'];
+    mysqli_query($conn, "INSERT INTO contacts (name, phone, email) VALUES ('$n', '$p', '$e')");
+}
+
+if (isset($_POST['clear'])) {
+    mysqli_query($conn, "TRUNCATE TABLE contacts");
+}
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; }
+        .form-container { 
+            background-color: #ffff99; 
+            padding: 20px; 
+            width: 300px; 
+            border: 1px solid #ccc; 
+            margin-bottom: 20px;
+        }
+        input { margin-bottom: 5px; width: 90%; }
+        
+        table { width: 400px; border-collapse: collapse; background-color: #e0cfc9; }
+        th, td { border: 1px solid #333; padding: 5px; text-align: left; }
+        th { background-color: #d3d3d3; }
+    </style>
+</head>
+<body>
+
+    <div class="form-container">
+        <h3>Add Contact Information</h3>
+        <form method="post">
+            Name: <br><input type="text" name="name" required><br>
+            Phone Number: <br><input type="text" name="phone" required><br>
+            E-Mail: <br><input type="email" name="email" required><br>
+            <button type="submit" name="add">Add</button>
+        </form>
+    </div>
+
+    <h3>Contact List</h3>
+    <table>
+        <tr>
+            <th>Name</th>
+            <th>Phone Number</th>
+            <th>E-Mail</th>
+        </tr>
+        <?php
+        $result = mysqli_query($conn, "SELECT * FROM contacts");
+        while($row = mysqli_fetch_assoc($result)) {
+            echo "<tr>";
+            echo "<td>" . $row['name'] . "</td>";
+            echo "<td>" . $row['phone'] . "</td>";
+            echo "<td>" . $row['email'] . "</td>";
+            echo "</tr>";
+        }
+        ?>
+    </table>
+
+    <form method="post" style="margin-top: 10px;">
+        <button type="submit" name="clear">Clear Contact List</button>
+    </form>
+
+</body>
+</html>
